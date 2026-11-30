@@ -23,13 +23,14 @@ struct Synth {
 #[pymethods]
 impl Synth {
     #[new]
-    #[pyo3(signature = (sample_rate=44100.0, gain=0.5, midi_channels=16, reverb_active=true, chorus_active=true))]
+    #[pyo3(signature = (sample_rate=44100.0, gain=0.5, midi_channels=16, reverb_active=true, chorus_active=true, polyphony=256))]
     fn new(
         sample_rate: f32,
         gain: f32,
         midi_channels: u8,
         reverb_active: bool,
         chorus_active: bool,
+        polyphony: u16,
     ) -> PyResult<Self> {
         let desc = oxisynth::SynthDescriptor {
             sample_rate,
@@ -37,10 +38,23 @@ impl Synth {
             midi_channels,
             reverb_active,
             chorus_active,
+            polyphony,
             ..Default::default()
         };
         let inner = oxisynth::Synth::new(desc).map_err(err_to_py)?;
         Ok(Synth { inner, sfont_id: None })
+    }
+
+    /// Set the voice limit. When the pool is full, oxisynth steals the
+    /// lowest-priority voice - freshly started voices rank lowest, so a
+    /// saturated pool drops the newest notes of dense passages.
+    fn set_polyphony(&mut self, polyphony: u16) -> PyResult<()> {
+        self.inner.set_polyphony(polyphony).map_err(err_to_py)
+    }
+
+    /// Current voice limit.
+    fn polyphony(&self) -> u32 {
+        self.inner.polyphony()
     }
 
     /// Load an SF2 SoundFont from `path` and make it the active font on

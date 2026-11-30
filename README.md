@@ -61,7 +61,7 @@ synth.note_off(0, 60)
 
 ## API
 
-### `Synth(sample_rate=44100.0, gain=0.5, midi_channels=16, reverb_active=True, chorus_active=True)`
+### `Synth(sample_rate=44100.0, gain=0.5, midi_channels=16, reverb_active=True, chorus_active=True, polyphony=256)`
 
 シンセサイザのインスタンスを生成します。
 
@@ -72,6 +72,7 @@ synth.note_off(0, 60)
 | `midi_channels` | int | `16` | MIDI チャンネル数 |
 | `reverb_active` | bool | `True` | リバーブを有効にする |
 | `chorus_active` | bool | `True` | コーラスを有効にする |
+| `polyphony` | int | `256` | 同時発音数（ボイス）の上限（1〜65535）。上限に達すると優先度の最も低いボイスが奪われ、発音直後のボイスは優先度が低いため、密なパッセージで新しいノートが欠けることがあります。 |
 
 ### 音色の読み込み・選択
 
@@ -111,6 +112,8 @@ synth.note_off(0, 60)
 | `write(n_frames) -> bytes` | `n_frames` フレームのステレオ PCM を生成し、float32 リトルエンディアンのインターリーブ済みバイト列（L R L R ...）で返します。GIL を解放して実行されるため、バックグラウンドスレッドでの長時間レンダリングでも UI スレッドをブロックしません。 |
 | `set_gain(gain)` | 全体ゲインを変更します。 |
 | `gain() -> float` | 現在の全体ゲインを返します。 |
+| `set_polyphony(polyphony)` | 同時発音数の上限を変更します（1〜65535）。 |
+| `polyphony() -> int` | 現在の同時発音数の上限を返します。 |
 
 ### エラー
 
